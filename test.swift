@@ -151,13 +151,13 @@ func scrollDown(_ table: AXUIElement) {
             parent = (p as! AXUIElement)
             if role(parent) == (kAXScrollAreaRole as String) {
                 AXUIElementPerformAction(parent, kAXIncrementAction as CFString)
-                usleep(60_000)
+                usleep(5_000)
                 return
             }
         } else { break }
     }
     AXUIElementPerformAction(table, kAXIncrementAction as CFString)
-    usleep(60_000)
+    usleep(5_000)
 }
 
 // --- Main ---
@@ -187,7 +187,7 @@ var unique = Set<String>()              // dedupe by a signature
 var rowsCollected: [[String:String]] = []
 var stagnantPasses = 0
 
-for _ in 0..<300 { // generous upper bound
+for _ in 0..<5 { // generous upper bound
     let before = unique.count
 
     if let rows: [AXUIElement] = axCopy(table, kAXRowsAttribute as CFString) {
@@ -203,7 +203,7 @@ for _ in 0..<300 { // generous upper bound
     }
 
     if unique.count == before { stagnantPasses += 1 } else { stagnantPasses = 0 }
-    if stagnantPasses >= 5 { break }     // no new rows after several passes → end
+    if stagnantPasses >= 2 { break }     // no new rows after several passes → end
     scrollDown(table)
 }
 
